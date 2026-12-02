@@ -33,6 +33,12 @@ export class RoomsService {
 
     async update(id: number, dto: UpdateRoomDto) {
         const room = await this.findOne(id);
+        if (dto.number && dto.number !== room.number) {
+            const exists = await this.repo.findOneBy({ number: dto.number });
+            if (exists) {
+                throw new ConflictException(`La chambre ${dto.number} existe déjà`);
+            }
+        }
         Object.assign(room, dto);
         return this.repo.save(room);
     }
