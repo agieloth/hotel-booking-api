@@ -6,3 +6,11 @@ export interface Room {
     pricePerNight: number;
     isActive: boolean;
 }
+
+export interface RoomFormData {
+    number: string;
+    type: string;
+    capacity: number;
+    pricePerNight: number;
+    isActive: boolean;
+}
