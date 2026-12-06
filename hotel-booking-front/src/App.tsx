@@ -1,0 +1,21 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import RoomsPage from './pages/RoomsPage';
+import ClientsPage from './pages/ClientsPage';
+import AvailabilityPage from './pages/AvailabilityPage';
+import ReservationsPage from './pages/ReservationsPage';
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Navigate to="/rooms" replace />} />
+        <Route path="rooms" element={<RoomsPage />} />
+        <Route path="clients" element={<ClientsPage />} />
+        <Route path="availability" element={<AvailabilityPage />} />
+        <Route path="reservations" element={<ReservationsPage />} />
+        <Route path="*" element={<h1>404 - Page non trouvée</h1>} />
+      </Route>
+    </Routes>
+  );
+}
