@@ -121,3 +121,15 @@ td.actions,
   padding: 0.6rem 0.8rem;
   border-radius: 6px;
 }
+
+form.card.search {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: end;
+}
+
+.sucess {
+  columns: #166534;
+  background: #dcfce7;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+}
