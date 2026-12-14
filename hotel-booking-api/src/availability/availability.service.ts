@@ -40,7 +40,7 @@ export class AvailabilityService {
                 cancelled: ReservationStatus.CANCELLED,
             })
             .andWhere('r.checkIn < :checkOut', { checkOut: dto.checkOut })
-            .andWhere('r.checkOut < :checkIn', { checkIn: dto.checkIn })
+            .andWhere('r.checkOut > :checkIn', { checkIn: dto.checkIn })
             .getRawMany<{ roomId: number }>();
         
             const busyIds = busy.map((row) => row.roomId);
