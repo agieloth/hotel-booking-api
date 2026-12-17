@@ -1,5 +1,8 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import Button from './ui/Button';
+import Field from './ui/Field';
+import { inputClass } from './ui/styles';
 import type { Room, RoomFormData } from "../types/room";
 
 interface RoomFormProps {
@@ -61,62 +64,77 @@ export default function RoomForm({
     };
 
     return (
-        <form className="card" onSubmit={handleSubmit}>
-            <h2>{initialRoom ? 'Modifier la chambre ${initialRoom.number}' : 'Nouvelle chambre'}</h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
 
-            <label>
-                Numéro
-                <input name="number" value={formData.number} onChange={handleChange} />
-            </label>
+            <Field label="Numéro">
+                <input 
+                    name="number"
+                    placeholder="Ex. 101"
+                    className={inputClass}
+                    value={formData.number} 
+                    onChange={handleChange}
+                />
+            </Field>
 
-            <label>
-                Type
-                <select name="type" value={formData.type} onChange={handleChange}>
+            <Field label="Type">
+                <select 
+                    name="type"
+                    className={inputClass}
+                    value={formData.type}
+                    onChange={handleChange}
+                >
                     <option value="simple">Simple</option>
                     <option value="double">Double</option>
                     <option value="suite">Suite</option>
                 </select>
-            </label>
+            </Field>
 
-            <label>
-                Capacité (personnes)
-                <input
-                    type="number"
-                    name="capacity"
-                    value={formData.capacity}
-                    onChange={handleChange}
-                />
-            </label>
+            <div className="grid grid-cols-2 gap-4">
+                <Field label="Capacité (personnes)">
+                    <input 
+                        type="number"
+                        name="capacity"
+                        min={1}
+                        className={inputClass}
+                        value={formData.capacity}
+                        onChange={handleChange}
+                    />
+                </Field>
 
-            <label>
-                Prix par nuit
-                <input
-                    type="number"
-                    name="pricePerNight"
-                    value={formData.pricePerNight}
-                    onChange={handleChange}
-                />
-            </label>
-
-            <label className="inline">
+                <Field label="Prix par nuit">
+                    <input 
+                        type="number" 
+                        name="pricePerNight"
+                        min={0}
+                        className={inputClass}
+                        value={formData.pricePerNight}
+                        onChange={handleChange}
+                    />
+                </Field>
+            </div>
+        
+            <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input
                     type="checkbox"
                     name="isActive"
+                    className="h-4 w-4 p-0 accent-blue-600"
                     checked={formData.isActive}
                     onChange={handleChange}
                 />
-                Chambre active
+                Chambre active (réservable)
             </label>
 
-            {error && <p className="error">{error}</p>}
+            {error && (
+                <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+            )}
 
-            <div className="actions">
-                <button type="submit" disabled={submitting}>
-                    {submitting ? 'Enregistrement...' : 'Enregistrer'}
-                </button>
-                <button type="button" className="secondary" onClick={onCancel}>
+            <div className="flex justify-end gap-2 pt-2">
+                <Button type="button" variant="secondary" onClick={onCancel}>
                     Annuler
-                </button>
+                </Button>
+                <Button type="submit" loading={submitting}>
+                    Enregistrer
+                </Button>
             </div>
         </form>
     );
