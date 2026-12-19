@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { BedDouble, CalendarCheck, Hotel, Icon, Search, Users } from "lucide-react";
+import { BedDouble, CalendarCheck, Hotel, Search, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Toaster } from 'sonner'; // Toaster pour les notifs
 
