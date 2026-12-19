@@ -3,13 +3,24 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Room } from './entities/room.entity.js';
 import { CreateRoomDto } from './dto/create-room.dto.js';
 import { UpdateRoomDto } from './dto/update-room.dto.js';
-import { QueryFailedError, Repository }from 'typeorm';
+import { DataSource, MoreThanOrEqual, QueryFailedError, Repository } from 'typeorm';
+import {
+    Reservation,
+    ReservationStatus,
+} from '../reservations/entities/reservation.entity.js';
+import { todayIso } from '../common/dates.js';
+
+export interface RoomDeletionResult {
+    deleted: true;
+    archived: boolean;
+}
 
 @Injectable()
 export class RoomsService {
     constructor(
         @InjectRepository(Room)
-        private readonly repo: Repository <Room>,
+        private readonly repo: Repository<Room>,
+        private readonly dataSource: DataSource,
     ) {}
 
     findAll() {
@@ -43,12 +54,41 @@ export class RoomsService {
         return this.repo.save(room);
     }
 
-    async remove(id: number) {
-        const room = await this.findOne(id);
+    async remove(id: number): Promise<RoomDeletionResult> {
         try {
-            await this.repo.remove(room);
+            return await this.dataSource.transaction(async (manager) => {
+                const room = await manager.findOne(Room, {
+                    where: { id },
+                    lock: { mode: 'pessimistic_write' },
+                });
+                if (!room) throw new NotFoundException(`Chambre ${id} introuvable`);
+
+                const upcoming = await manager.count(Reservation, {
+                    where: {
+                        roomId: id,
+                        status: ReservationStatus.CONFIRMED,
+                        checkOut: MoreThanOrEqual(todayIso()),
+                    },
+                });
+                if (upcoming > 0) {
+                    throw new ConflictException(
+                        `La chambre ${room.number} a ${upcoming} réservation(s) en cours ou à venir. ` +
+                            'Annulez-les ou désactivez la chambre.',
+                    );
+                }
+
+                const history = await manager.count(Reservation, {
+                    where: { roomId: id },
+                });
+                if (history === 0) {
+                    await manager.remove(room);
+                    return { deleted: true, archived: false };
+                }
+
+                await manager.softRemove(room);
+                return { deleted: true, archived: true };
+            });
         } catch (error) {
-            // 23503 = violation de clé étrangère dans PostgreSQL
             if (
                 error instanceof QueryFailedError &&
                 (error.driverError as { code?: string })?.code === '23503'
@@ -59,7 +99,5 @@ export class RoomsService {
             }
             throw error;
         }
-        
-        return { deleted: true };
     }
 }

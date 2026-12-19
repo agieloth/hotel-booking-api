@@ -5,6 +5,13 @@ export interface Room {
     capacity: number;
     pricePerNight: number;
     isActive: boolean;
+    // pour quand la chambre est archivée
+    deletedAt?: string | null;
+}
+
+export interface RoomDeletionResult {
+    deleted: true;
+    archived: boolean;
 }
 
 export interface RoomFormData {

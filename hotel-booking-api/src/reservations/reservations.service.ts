@@ -10,9 +10,7 @@ import { Reservation, ReservationStatus } from './entities/reservation.entity.js
 import { CreateReservationDto } from './dto/create-reservation.dto.js';
 import { RoomsService } from '../rooms/rooms.service.js';
 import { ClientsService } from '../clients/clients.service.js';
-
-
-const MS_PER_DAY = 24 * 60 * 1000;
+import { nightsBetween, todayIso } from '../common/dates.js';
 
 @Injectable()
 export class ReservationsService {
@@ -26,6 +24,8 @@ export class ReservationsService {
     findAll() {
         return this.repo.find({
             relations: { client: true, room: true },
+            // Inclut les chambres archivées pour garder l'historique lisible
+            withDeleted: true,
             order: { checkIn: 'ASC' },
         });
     }
@@ -34,6 +34,7 @@ export class ReservationsService {
         const reservation = await this.repo.findOne({
             where: { id },
             relations: { client: true, room: true },
+            withDeleted: true,
         });
         if (!reservation) {
             throw new NotFoundException(`Réservation ${id} introuvable`);
@@ -65,8 +66,7 @@ export class ReservationsService {
                 "La date de départ doit être après la date d'arrivée",
             );
         }
-        const today = new Date().toISOString().slice(0, 10);
-        if (dto.checkIn < today) {
+        if (dto.checkIn < todayIso()) {
             throw new BadRequestException("La date d'arrivée est dans le passé");
         }
 
@@ -89,7 +89,7 @@ export class ReservationsService {
             );
         }
 
-        const nights = Math.round((end - start) / MS_PER_DAY);
+        const nights = nightsBetween(dto.checkIn, dto.checkOut);
         const reservation = this.repo.create({
             clientId: client.id,
             roomId: room.id,

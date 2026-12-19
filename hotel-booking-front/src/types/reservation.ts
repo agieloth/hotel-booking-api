@@ -1,13 +1,14 @@
-// import type { Client } from "./client";
-// import type { Room } from "./room";
+import type { Client } from "./client";
+import type { Room } from "./room";
 
 export type ReservationStatus = 'confirmed' | 'cancelled' | 'completed';
 
 export interface Reservation {
     id: number,
     clientId: number,
+    client: Client,
     roomId: number,
-    room: number,
+    room: Room,
     checkIn: string,
     checkOut: string,
     guests: number,
