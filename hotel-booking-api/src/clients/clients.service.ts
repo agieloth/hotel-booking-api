@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { Client } from './entities/client.entity.js';
 import { CreateClientDto } from './dto/create-client.dto.js';
 import { UpdateClientDto } from './dto/update-client.dto.js';
+import { Reservation } from '../reservations/entities/reservation.entity.js';
 
 @Injectable()
 export class ClientsService {
@@ -49,19 +50,17 @@ export class ClientsService {
 
   async remove(id: number) {
     const client = await this.findOne(id);
-    try {
-      await this.repo.remove(client);
-    } catch (error) {
-      const err = error as { code?: string; driverError?: { code?: string } };
-      const code = err.driverError?.code ?? err.code;
-      // 23503 = violation de clé étrangère dans PostgreSQL
-      if (code === '23503') {
-        throw new ConflictException(
-          'Impossible de supprimer un client qui a des réservations',
-        );
-      }
-      throw error;
+
+    const reservations = await this.repo.manager.count(Reservation, {
+      where: { clientId: id },
+    });
+    if (reservations > 0) {
+      throw new ConflictException(
+        `Impossible de supprimer ${client.firstName} ${client.lastName} : ce client a ${reservations} réservation(s)`,
+      );
     }
+
+    await this.repo.remove(client);
     return { deleted: true };
   }
 }
