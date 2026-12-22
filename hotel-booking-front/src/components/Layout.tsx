@@ -1,7 +1,14 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { BedDouble, CalendarCheck, Hotel, Search, Users } from "lucide-react";
+import { 
+    BedDouble, 
+    CalendarCheck, 
+    Hotel, 
+    LayoutDashboard,
+    Search, 
+    Users 
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Toaster } from 'sonner'; // Toaster pour les notifs
+import { Toaster } from 'sonner'; // pour les notifs
 
 interface NavItem {
     to: string;
@@ -10,6 +17,7 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
+    { to: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
     { to: '/rooms', label: 'Chambres', icon: BedDouble },
     { to: '/clients', label: 'Clients', icon: Users },
     { to: '/availability', label: 'Disponibilités', icon: Search },
