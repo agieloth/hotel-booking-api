@@ -2,6 +2,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import { 
     BedDouble, 
     CalendarCheck, 
+    CalendarRange,
     Hotel, 
     LayoutDashboard,
     Search, 
@@ -22,7 +23,7 @@ const navItems: NavItem[] = [
     { to: '/clients', label: 'Clients', icon: Users },
     { to: '/availability', label: 'Disponibilités', icon: Search },
     { to: '/reservations', label: 'Réservations', icon: CalendarCheck },
-
+    { to: '/planning', label: 'Planning', icon: CalendarRange },
 ];
 
 export default function Layout() {
